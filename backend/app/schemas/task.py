@@ -30,5 +30,6 @@ class TaskRead(BaseModel):
     status: TaskStatus
     created_at: datetime
     completed_at: datetime | None
+    is_arrival_priority: bool = False
 
     model_config = ConfigDict(from_attributes=True)

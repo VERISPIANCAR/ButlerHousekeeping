@@ -1,4 +1,6 @@
 
+from datetime import date, timedelta
+
 from sqlalchemy import select
 
 from app.database.connection import SessionLocal
@@ -6,16 +8,60 @@ from app.models import Room, Cleaner, Task
 
 
 ROOM_DATA = [
-    {"room_number": "101", "status": "occupied", "guest_name": "Olivia Martin"},
-    {"room_number": "102", "status": "occupied", "guest_name": "James Wilson"},
-    {"room_number": "103", "status": "ready", "guest_name": None},
-    {"room_number": "104", "status": "dirty", "guest_name": None},
-    {"room_number": "105", "status": "ready", "guest_name": None},
-    {"room_number": "106", "status": "occupied", "guest_name": "Sophia Davis"},
-    {"room_number": "107", "status": "occupied", "guest_name": "Ethan Brown"},
-    {"room_number": "108", "status": "dirty", "guest_name": None},
-    {"room_number": "109", "status": "ready", "guest_name": None},
-    {"room_number": "110", "status": "occupied", "guest_name": "Isabella Taylor"},
+    {
+        "room_number": "101",
+        "status": "occupied",
+        "guest_name": "Olivia Martin",
+    },
+    {
+        "room_number": "102",
+        "status": "occupied",
+        "guest_name": "James Wilson",
+    },
+    {
+        "room_number": "103",
+        "status": "ready",
+        "guest_name": None,
+        "next_arrival_date": date.today(),
+    },
+    {
+        "room_number": "104",
+        "status": "dirty",
+        "guest_name": None,
+        "next_arrival_date": date.today(),
+    },
+    {
+        "room_number": "105",
+        "status": "ready",
+        "guest_name": None,
+        "next_arrival_date": date.today() + timedelta(days=1),
+    },
+    {
+        "room_number": "106",
+        "status": "occupied",
+        "guest_name": "Sophia Davis",
+    },
+    {
+        "room_number": "107",
+        "status": "occupied",
+        "guest_name": "Ethan Brown",
+    },
+    {
+        "room_number": "108",
+        "status": "dirty",
+        "guest_name": None,
+        "next_arrival_date": date.today() + timedelta(days=1),
+    },
+    {
+        "room_number": "109",
+        "status": "ready",
+        "guest_name": None,
+    },
+    {
+        "room_number": "110",
+        "status": "occupied",
+        "guest_name": "Isabella Taylor",
+    },
 ]
 
 CLEANER_DATA = [

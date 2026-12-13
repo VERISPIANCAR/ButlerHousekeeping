@@ -1,10 +1,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import TYPE_CHECKING
 
-from sqlalchemy import CheckConstraint, DateTime, String
+from sqlalchemy import CheckConstraint, Date, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.connection import Base
@@ -43,6 +43,11 @@ class Room(Base):
 
     guest_name: Mapped[str | None] = mapped_column(
         String(100),
+        nullable=True,
+    )
+
+    next_arrival_date: Mapped[date | None] = mapped_column(
+        Date,
         nullable=True,
     )
 

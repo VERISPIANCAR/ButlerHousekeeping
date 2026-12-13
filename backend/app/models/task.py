@@ -1,7 +1,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
@@ -96,3 +96,11 @@ class Task(Base):
         "GuestRequest",
         back_populates="tasks",
     )
+
+    @property
+    def is_arrival_priority(self) -> bool:
+        return (
+            self.task_type == "cleaning"
+            and self.status != "completed"
+            and self.room.next_arrival_date == date.today()
+        )

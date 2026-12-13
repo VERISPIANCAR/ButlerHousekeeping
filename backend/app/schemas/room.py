@@ -1,5 +1,5 @@
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -13,11 +13,10 @@ class RoomRead(BaseModel):
     room_number: str
     status: RoomStatus
     guest_name: str | None
+    next_arrival_date: date | None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
-
-from typing import Literal
 
 
 class TaskSummary(BaseModel):
@@ -28,6 +27,7 @@ class TaskSummary(BaseModel):
     cleaner_id: int | None
     created_at: datetime
     completed_at: datetime | None
+    is_arrival_priority: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

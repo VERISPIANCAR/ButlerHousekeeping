@@ -1,9 +1,11 @@
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
-from app.services.housekeeping import complete_task
+from datetime import date
 
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import case, select
+from sqlalchemy.orm import Session, selectinload
+
+from app.services.housekeeping import complete_task
 from app.database.session import get_db
 from app.models import Task, Room, Cleaner
 from app.schemas.task import (
@@ -26,10 +28,35 @@ def get_tasks(
     room_id: int | None = Query(default=None, gt=0),
     db: Session = Depends(get_db),
 ):
+    today = date.today()
+
+    arrival_priority = case(
+        (
+            (
+                Task.task_type == "cleaning"
+            )
+            & (
+                Task.status != "completed"
+            )
+            & (
+                Room.next_arrival_date == today
+            ),
+            0,
+        ),
+        else_=1,
+    )
+
     statement = (
         select(Task)
-        .options(selectinload(Task.cleaner))
-        .order_by(Task.created_at.desc())
+        .join(Room, Task.room_id == Room.id)
+        .options(
+            selectinload(Task.cleaner),
+            selectinload(Task.room),
+        )
+        .order_by(
+            arrival_priority,
+            Task.created_at.desc(),
+        )
     )
 
     if status is not None:
@@ -56,9 +83,9 @@ def create_task(
 
     if room.status != "occupied":
         raise HTTPException(
-        status_code=409,
-        detail="Guest-request tasks can only be created for occupied rooms.",
-    )
+            status_code=409,
+            detail="Guest-request tasks can only be created for occupied rooms.",
+        )
 
     task = Task(
         room_id=room.id,
@@ -152,7 +179,7 @@ def start_task(
 @router.patch("/{task_id}/complete", response_model=TaskRead)
 def complete_task_endpoint(
     task_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     task = complete_task(db, task_id)
 

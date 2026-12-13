@@ -237,10 +237,18 @@ export default function RoomDetails({
                         key={task.id}
                         className="rounded-xl border border-[#EAE7DF] bg-white p-4"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="font-medium capitalize">
-                            {task.task_type.replace('_', ' ')}
-                          </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-medium capitalize">
+                              {task.task_type.replace('_', ' ')}
+                            </p>
+
+                            {task.is_arrival_priority && (
+                              <span className="rounded-full bg-[#F7EEDC] px-3 py-1 text-xs font-semibold text-[#936A28]">
+                                ↑ Priority Arrival
+                              </span>
+                            )}
+                          </div>
 
                           <span
                             className={`rounded-full px-3 py-1 text-xs capitalize ${
