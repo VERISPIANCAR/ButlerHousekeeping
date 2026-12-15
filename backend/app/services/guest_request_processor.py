@@ -1,4 +1,5 @@
 
+import logging
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
@@ -8,6 +9,9 @@ from app.models.guest_request import GuestRequest
 from app.models.room import Room
 from app.models.task import Task
 from app.services.ai_processor import interpret_guest_request
+
+
+logger = logging.getLogger(__name__)
 
 
 def process_guest_request(
@@ -36,17 +40,14 @@ def process_guest_request(
             guest_request.original_message
         )
         guest_request.review_reason = None
-        
+
         room = None
 
-        # Resolve the room number explicitly identified by Gemini.
         if interpretation.room_number:
             room = db.query(Room).filter(
                 Room.room_number == interpretation.room_number
             ).first()
 
-            # If a room was supplied during submission,
-            # both room references must agree.
             if (
                 guest_request.room_id is not None
                 and (
@@ -60,13 +61,11 @@ def process_guest_request(
                     "match the room supplied with the request."
                 )
 
-        # If Gemini did not identify a room, use the supplied room.
         elif guest_request.room_id is not None:
             room = db.query(Room).filter(
                 Room.id == guest_request.room_id
             ).first()
 
-        # Do not create tasks for ambiguous or unverified requests.
         if interpretation.needs_review or room is None:
             guest_request.status = "needs_review"
             guest_request.review_reason = (
@@ -101,6 +100,13 @@ def process_guest_request(
         raise
 
     except Exception:
+        # Log the actual exception and traceback without logging
+        # the guest's original message or any API credentials.
+        logger.exception(
+            "Guest request processing failed (request_id=%s)",
+            request_id
+        )
+
         db.rollback()
 
         guest_request = db.query(GuestRequest).filter(
